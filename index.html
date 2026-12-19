@@ -52,7 +52,12 @@
   },
   "openingHoursSpecification": [
     { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "06:00", "closes": "19:00" },
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday"], "opens": "00:00", "closes": "00:00" }
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday"], "opens": "00:00", "closes": "00:00" },
+    { "@type": "OpeningHoursSpecification", "opens": "00:00", "closes": "00:00", "validFrom": "2026-12-24", "validThrough": "2026-12-25" }
+  ],
+  "specialOpeningHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "opens": "00:00", "closes": "00:00", "validFrom": "2026-12-24", "validThrough": "2026-12-24" },
+    { "@type": "OpeningHoursSpecification", "opens": "00:00", "closes": "00:00", "validFrom": "2026-12-25", "validThrough": "2026-12-25" }
   ]
 }
 </script>
@@ -521,8 +526,8 @@ html.js .reveal.in{opacity:1;transform:translateY(0);transition:opacity .6s ease
         <li><span class="day">Monday</span><span class="time closed">Closed</span></li>
         <li><span class="day">Tuesday</span><span class="time closed">Closed</span></li>
         <li><span class="day">Wednesday</span><span class="time">6:00 AM – 7:00 PM</span></li>
-        <li><span class="day">Thursday</span><span class="time">6:00 AM – 7:00 PM</span></li>
-        <li><span class="day">Friday</span><span class="time">6:00 AM – 7:00 PM</span></li>
+        <li><span class="day">Thursday</span><span class="time holiday-normal">6:00 AM – 7:00 PM</span><span class="time closed holiday-swap" hidden>Closed</span></li>
+        <li><span class="day">Friday</span><span class="time holiday-normal">6:00 AM – 7:00 PM</span><span class="time closed holiday-swap" hidden>Closed</span></li>
         <li><span class="day">Saturday</span><span class="time closure-normal">6:00 AM – 7:00 PM</span><span class="time closed closure-swap" hidden>Closed</span></li>
       </ul>
       <p id="closure-hours-note" class="closure-note" hidden>Closed through Tuesday after a power surge. Reopening Wednesday, August 26.</p>

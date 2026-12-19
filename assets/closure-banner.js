@@ -21,6 +21,24 @@ var CLOSURE = {
   message: "Temporarily Closed — Due to a power surge, we're closed through Tuesday. We'll reopen Wednesday, August 26. Thank you for your patience!"
 };
 
+/* Christmas closure notice. Leads the stack. Runs ahead of the closure to warn
+   people, so its window is wider than the closed days themselves: those are
+   HOLIDAY_CLOSED below, and only that one touches the hours card. */
+var HOLIDAY = {
+  start: "2026-12-19T00:00:00",
+  end:   "2026-12-26T07:00:00",
+  message: "Closed December 24 & 25 so our team can be with their families. Happy holidays from all of us at The Chicken Shack!",
+  dismissible: false
+};
+
+/* The days actually closed: Thu Dec 24 and Fri Dec 25. Marks the Thursday and
+   Friday hours rows "Closed". `end` is exclusive, so the rows go back to their
+   normal hours the moment Saturday the 26th starts. */
+var HOLIDAY_CLOSED = {
+  start: "2026-12-24T00:00:00",
+  end:   "2026-12-26T00:00:00"
+};
+
 /* Same-day special. `showPhone` appends the shop's number, read from the
    contact section, as a tap-to-call link. `modifier` styles it as a promo
    rather than an alert. */
@@ -55,7 +73,7 @@ var WINTER = {
 (function (w, d) {
   'use strict';
 
-  var NOTICES = [CLOSURE, PROMO, BREAKFAST, WINTER]; // order = stacking order, top to bottom
+  var NOTICES = [CLOSURE, HOLIDAY, PROMO, BREAKFAST, WINTER]; // order = stacking order, top to bottom
   var RECHECK_MS = 60000;
 
   /* Current Central wall-clock as a sortable YYYYMMDDHHMMSS key.
@@ -96,6 +114,11 @@ var WINTER = {
      a promo must never mark Saturday and Sunday closed. */
   function isClosureActive() {
     return isNoticeActive(CLOSURE);
+  }
+
+  /* Same idea for the holiday, on its own dates rather than the banner's. */
+  function isHolidayClosed() {
+    return isNoticeActive(HOLIDAY_CLOSED);
   }
 
   /* Notices are closable by default; a notice opts out with dismissible:false. */
@@ -217,6 +240,14 @@ var WINTER = {
     return true;
   }
 
+  /* Show a row's "Closed" pill in place of its hours, or put the hours back.
+     Both variants ship in the markup, so nothing here knows the hours. */
+  function swapRows(prefix, closed) {
+    var i, normal = d.querySelectorAll('.' + prefix + '-normal'), swap = d.querySelectorAll('.' + prefix + '-swap');
+    for (i = 0; i < normal.length; i++) normal[i].hidden = closed;
+    for (i = 0; i < swap.length; i++) swap[i].hidden = !closed;
+  }
+
   function apply() {
     var list = activeNotices();
     var closure = isClosureActive();
@@ -237,9 +268,8 @@ var WINTER = {
     var block = d.getElementById('promo-block');
     if (block) block.hidden = list.indexOf(PROMO) === -1;
 
-    var i, normal = d.querySelectorAll('.closure-normal'), swap = d.querySelectorAll('.closure-swap');
-    for (i = 0; i < normal.length; i++) normal[i].hidden = closure;
-    for (i = 0; i < swap.length; i++) swap[i].hidden = !closure;
+    swapRows('closure', closure);           // Saturday + Sunday
+    swapRows('holiday', isHolidayClosed()); // Thursday + Friday
 
     if (!list.length && timer) { w.clearInterval(timer); timer = null; }
   }
@@ -269,12 +299,15 @@ var WINTER = {
      logic, never a copy. */
   w.ClosureBanner = {
     CLOSURE: CLOSURE,
+    HOLIDAY: HOLIDAY,
+    HOLIDAY_CLOSED: HOLIDAY_CLOSED,
     PROMO: PROMO,
     BREAKFAST: BREAKFAST,
     WINTER: WINTER,
     NOTICES: NOTICES,
     isNoticeActive: isNoticeActive,
     isClosureActive: isClosureActive,
+    isHolidayClosed: isHolidayClosed,
     activeNotices: activeNotices,
     activeNotice: activeNotice
   };
